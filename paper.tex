@@ -1,0 +1,397 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,fancyhdr,tikz}
+\definecolor{ink}{HTML}{15334B}
+\definecolor{teal}{HTML}{006862}
+\usepackage[pdfencoding=auto,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={Polynomial recurrence and missing terms in consecutive-sum-free sequences},pdfauthor={Javi Lopez}}
+\newcommand{\repo}{https://github.com/Javilop/erdos-839-consecutive-sums}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{teal}ERD\H OS\enspace 839\quad / \quad CONSECUTIVE SUMS}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Ramsey theory}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Javi Lopez\qquad\href{\repo}{\color{teal}Article and source on GitHub}}
+\fancyfoot[R]{\footnotesize\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\dif}{\mathbin{\backslash}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dist}[1]{\left\|#1\right\|}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\T}{\mathbb T}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\rnd}[1]{\left\lfloor #1\right\rceil}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\R}{\mathbb R}
+\newtheorem{prop}{Proposition}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\setlength{\emergencystretch}{1.2em}
+\allowdisplaybreaks[1]
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} Polynomial recurrence and missing terms in consecutive-sum-free sequences\par}
+\medskip
+{\large Javi Lopez}\qquad 22 December 2026
+\end{center}
+
+\begin{abstract}
+Let $A$ be a set of positive integers in which no element is a sum
+of two or more consecutive earlier elements. We prove that $A$ must
+miss a positive lower proportion of every strictly increasing integer
+sequence $b_n=sn+f(p(n))$ with $s>0$, $p$ a polynomial vector modulo
+one, and $f$ bounded and continuous at just one point of the support
+of the limiting distribution. Arbitrary insertions are allowed.
+The proof extracts a Boolean cube of repeated finite words from a dense
+set of starts. On this cube the sum of the actual intervening elements
+is quadratic. A finite-unions argument then gives simultaneous return
+for polynomial tests, including nested nearest-integer operations.
+\end{abstract}
+
+\section{A robust obstruction for problem 839}
+Call $A\subseteq\N=\{1,2,\ldots\}$ \emph{avoiding} if no sum of at
+least two consecutive elements in its increasing enumeration belongs
+to $A$. Positivity puts any such sum after its last summand.
+Erd\H os problem 839 \cite{erdos} asks whether every avoiding set has
+lower natural density zero and, more strongly, logarithmic density
+zero. We give a structural restriction. It does not settle either
+density question.
+
+\begin{thm}\label{main}
+Let $p:\Z\to\T^r$ be a vector of real polynomials reduced modulo one,
+$\T=\R/\Z$, with orbit closure $H$ and limiting distribution $\nu$ on
+$H$. Let $f:H\to\R$ be bounded and continuous at some point in
+$\operatorname{supp}\nu$. Suppose $s>0$ and $b_n=sn+f(p(n))+e_n$
+are strictly increasing positive integers, where $e_n$ tends to zero
+in natural density. For every avoiding set $A$,
+\[
+ \liminf_{N\to\infty}
+ \frac1N\#\{1\le n\le N:b_n\notin A\}\ \ge c>0.
+\]
+The constant can be chosen independently of $A$.
+\end{thm}
+
+For rotations and a bounded error function continuous almost everywhere,
+Yu \cite{yu} proves that the sequence itself has consecutive-sum
+relations for a syndetic set of odd lengths, with positive density of
+centres for each of those lengths. His use of a prefix sum to shift the
+target, followed by integrality, motivates our transfer. Here the
+summands come from $A$, which can include arbitrarily many points
+outside the model. A relation in the model alone need not survive
+even one insertion. Our conclusion measures omissions and makes no
+syndeticity assertion.
+
+For instance, take $b_n=4n+\mathbf1_{[0,1/2)}(\{\sqrt 2\,n^2\})$.
+This sequence is strictly increasing. Its residual after subtracting
+$4n+1/2$ has mean square $1/4$ and autocorrelation zero at every nonzero
+lag $h$. Indeed the pair of quadratic phases at $n,n+h$ is
+equidistributed by Weyl's criterion \cite{weyl}. Every nonzero integral
+combination has either an irrational quadratic or an irrational linear
+coefficient. For a rotation with an almost everywhere continuous bounded
+observable, autocorrelations tend to the mean square along nonzero
+return times of its rotation vector to zero, by equidistribution and
+continuity of translations in $L^2$. A bounded change tending to zero
+in density preserves both statistics. Thus the example is outside
+the rotation class even allowing such a change, since any competing
+representation with a bounded observable must have slope $4$.
+
+\section{Sums in a repeated word}
+For $x<y$ in $A$ put
+\[
+ c(x,y)=\#(A\cap(x,y]),\qquad D(x,y)=\sum_{v\in A\cap(x,y]}v .
+\]
+Then $x+D(x,y)$ uses $1+c(x,y)$ consecutive terms.
+The key is to vary $y$ while retaining a low degree description
+of the \emph{actual} sum, regardless of the arrangement of insertions.
+
+\begin{lem}\label{cube}
+Given $r,Q\ge1$ and $\delta>0$, there are $M,N_0$ with the
+following property. If $I$ is an interval of $N\ge N_0$ positive
+integers and $E\subseteq A\cap I$ has size at least $\delta N$, there
+are $x\in E$ and $d_i>0$ with $\sum_{i=1}^r d_i\le M$ such that
+for every nonempty $J\subseteq\{1,\ldots,r\}$,
+\[
+ y_J=x+\sum_{i\in J}d_i\in E,\qquad c(x,y_J)\equiv0\pmod Q .
+\]
+Writing $u_i=D(x,x+d_i)$ and $w_i=c(x,x+d_i)$, we have
+\begin{equation}\label{quadratic}
+ D(x,y_J)=\sum_{i\in J}u_i+
+          \sum_{\substack{i,j\in J\\i<j}}w_i d_j .
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Start by fixing the residue modulo $Q$ of $\#(A\cap[1,v])$
+on a subset of $E$ of size at least $\delta N/Q$. We repeatedly
+shrink this set, always keeping a fixed positive proportion of $I$.
+Suppose the first $i-1$ steps have been chosen, of total length
+$R$. At every remaining start $v$, all translates by their subset
+sums are still in the initial residue class inside $E$. Fix on a
+subclass the word
+\[
+  (\mathbf1_A(v+1),\ldots,\mathbf1_A(v+R))
+\]
+and the residue of $v$ modulo $R+1$. The density cost is a factor
+of at most $2^R(R+1)$.
+
+If the resulting set has size at least $\gamma N$, partition $I$
+into intervals of length $L=\lceil4/\gamma\rceil$, the last possibly
+shorter. For $N\ge4/\gamma$ there are at most $\gamma N/2$
+intervals. Each interval with $k$ points supplies at least $k-1$
+pairs. Hence some difference $d_i$ occurs for at least
+$\gamma N/(2L)$ pairs. It satisfies $R<d_i\le L$ by the fixed
+residue. Keep the smaller member $v$ of every such pair.
+At $v+d_i$ all previous translates are again in the initial class
+and the word of length $R$ agrees with the word at $v$.
+This preserves the induction. Bounds for $R$ and the reciprocal
+densities depend only on $r,Q,\delta$, so all size requirements can
+be imposed in advance.
+
+At the final $x$, take the steps in $J$ in decreasing order of
+their indices. When taking step $i$, the word of length $d_i$ is
+the original one translated by $\sum_{j\in J,\,j>i} d_j$.
+Indeed each larger translation copied the entire lower word,
+including all its earlier copies. Translation by $t$ increases
+the sum of the $w_i$ positions by $tw_i$. Adding these contributions
+proves \eqref{quadratic}.
+\end{proof}
+
+For example, consider the word on $[10,17]$ with occupied positions
+$10,12,13,15,17$. Take $x=10$, $d_1=2$ and $d_2=5$.
+The two positions after $10$ and the two after $15$ have identical
+membership bits. Here $u_1=12$, $u_2=40$ and $w_1=1$. The sum
+after both steps is $57$, including the cross term $1\cdot5$.
+
+\section{Rounding on a subcube}
+For $r\ge1$ a function on subsets of $[r]=\{1,\ldots,r\}$ has
+degree at most $d$ if it is the restriction of a multilinear
+polynomial of degree at most $d$ in the membership bits.
+Substitution of disjoint nonempty blocks for individual bits
+does not increase this degree. Throughout, the empty set is
+retained. Write $\dist{t}$ for distance to $\Z$ and $\rnd{t}$ for
+the nearest integer, with ties rounded upwards.
+
+\begin{lem}\label{round}
+Given $k,d,m\ge1$ and $\eta>0$, there is $r$ such that for any
+$k$ real polynomials on subsets of $[r]$ of degree at most $d$,
+vanishing at the empty set, there are $m$ disjoint nonempty blocks
+on which the following hold. At every union of blocks all values
+are within $\eta$ of integers. Their nearest integers, as functions
+of the block bits, have degree at most $d$ and vanish at zero.
+\end{lem}
+
+\begin{proof}
+Use a smaller tolerance $\tau<\min(\eta,2^{-d-1})$. Colour nonempty
+subsets by the cells of their fractional parts, using intervals of
+length at most $\tau/2^{d+2}$ in each coordinate. Choose
+$\max(m,d+1)$ disjoint nonempty blocks with all nonempty unions
+monochromatic. This is the finite-unions theorem, obtained from
+Hindman's theorem \cite[Corollary 3.3]{hindman} by compactness:
+countercolourings of arbitrary finite initial segments would give
+one on all finite subsets by taking a diagonal subsequence.
+
+The alternating sum over the first $d+1$ blocks vanishes in each
+coordinate. The empty value is zero. On the nonempty vertices the
+numbers of positive and negative signs differ by one. Replacing
+their fractional parts by a single cell representative therefore
+puts that representative within
+$(2^{d+1}-1)\tau/2^{d+2}$ of an integer. Every value is within
+$\tau$ of an integer. On any $(d+1)$-face rounding changes the
+alternating sum by less than $2^{d+1}\tau<1$. The rounded sum is
+integral, hence still zero. This implies degree at most $d$ by
+inclusion-exclusion for multilinear coefficients. Keep $m$ blocks.
+\end{proof}
+
+This finite argument uses the same recurrence principle as the
+generalized polynomial results of Bergelson and Leibman
+\cite{bl}. We use their nilmanifold theorem below. The quadratic
+input to the recurrence comes from Lemma~\ref{cube}.
+
+\section{Uniform returns for almost all starts}
+Consider a fixed finite list of expressions $F(t)$ built from
+$t$, real constants, addition, multiplication and nearest-integer
+operations. Require $F(0)=0$ and that every input to rounding be
+zero at $t=0$. Fix only the shapes of the expressions, leaving
+their real constants free.
+
+\begin{thm}\label{window}
+Fix $\eps,\delta>0$ and an integer $Q\ge1$. There are $M,N_0$,
+depending only on these data and the list of shapes, such that in
+any interval $I$ of $N\ge N_0$ positive integers, for any set $A$,
+all but fewer than $\delta N$ of the points $x\in A\cap I$ have
+the following property. For every choice of the allowed parameters
+at $x$ there exists $y\in A\cap I$ with
+\begin{equation}\label{hit}
+ 1\le y-x\le M,\qquad c(x,y)\equiv0\pmod Q,\qquad
+ \dist{F(D(x,y))}<\eps\quad\text{for all tests}.
+\end{equation}
+\end{thm}
+
+\begin{proof}
+Suppose there are at least $\delta N$ bad starts, and at each fix
+parameters witnessing failure. Apply Lemma~\ref{cube} to the bad
+starts. At its single start $x$ use the chosen parameters. In the
+expressions substitute the quadratic \eqref{quadratic} for $t$.
+Process rounding operations from inside out, applying
+Lemma~\ref{round} to each input. Each rounded input is now
+polynomial on the remaining blocks. The degree bound at every step
+depends only on the syntax, since multiplication adds degrees and
+rounding on the extracted blocks preserves the bound. One last
+application to the outputs gives \eqref{hit} on a nonempty union.
+Choose the initial dimension $r$ in reverse order starting with
+one final block. No parameter at any other point is used.
+\end{proof}
+
+In fact one may prescribe any fixed final dimension $m\ge1$ in place
+of one. Then the endpoints are $x$ plus all $2^m-1$ nonempty subset
+sums of $m$ positive steps, and every one satisfies \eqref{hit} for
+the same tests. They are distinct since the original $d_i$ exceed
+the sum of their predecessors. Each new step is the sum of an entire
+disjoint block of original steps.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Choose $U$, an open ball about the specified support point,
+so that $f$ has oscillation less than $1/4$ on the concentric
+ball of twice the radius, relative to $H$. There is $\beta>0$ such
+that for all large $N$ at least $\beta N$ indices $N<n\le2N$
+have $p(n)\in U$ and $|e_n|<1/8$. Indeed the limiting distribution
+on these intervals is again $\nu$, by subtraction of prefix
+averages. Existence of the limiting distribution follows by
+applying Weyl's theorem to every integral character. Each resulting
+polynomial phase has vanishing mean if a nonconstant coefficient is
+irrational, and is periodic otherwise.
+
+If at least $\beta N/2$ of these indices have $b_n\notin A$, retain
+them as omissions. Otherwise take the remaining $x=b_n\in A$ from
+this collection. They lie in $I=[1,\lceil C N\rceil]$ for a fixed
+$C>1+2s$. Choose $\delta=\beta/(8C)$. Apply Theorem~\ref{window}
+with any fixed $Q$ and tests
+\[
+  t/s,\qquad P_j(n+\rnd{t/s})-P_j(n)\quad(1\le j\le r),
+\]
+where $P_j$ are real lifts of the polynomials defining $p$.
+The tolerance is smaller than $1/2$, $1/(4s)$ and the radius of
+$U$, using the sup metric on $\T^r$. The constants of these tests
+can involve $n$, since the theorem is uniform at each start.
+At least $\beta N/4$ starts have the asserted returns.
+
+Put $D=D(x,y)$, $\ell=\rnd{D/s}$ and $m=n+\ell$. We have
+$|s\ell-D|<1/4$ and $p(m)$ is in the larger ball.
+We have $D\ge y>x$ and $D\le M\lceil CN\rceil$, so for large $N$
+we have $n<m\le K N$ for a fixed integer $K\ge2$.
+For any chosen target value $x+D$, at most $M$ starts can produce
+it. For each of the lengths $2,\ldots,M+1$, sums of that many
+consecutive terms of $A$ strictly increase with the start.
+We also need a bound on the number of starts for the same
+\emph{index} $m$ even before controlling $e_m$. In fact
+\[
+ \big|x+D-(s m+f(p(m)))\big|<
+ \tfrac18+\tfrac14+\tfrac14=\tfrac58 .
+\]
+There are at most two integer values in this interval, hence at most
+$2M$ starts per index. Only $o(N)$ starts can have $|e_m|\ge1/8$.
+For every other start,
+\[
+ \abs{b_m-(x+D)}
+ \le |s\ell-D|+|f(p(m))-f(p(n))|+|e_m|+|e_n|<1 .
+\]
+Thus $b_m=x+D$. Avoidance forces $b_m\notin A$.
+
+In both cases at least $\beta N/(8M)$ indices in $(N,KN]$ give
+omissions for all large $N$. Taking $N=\lfloor X/K\rfloor$
+gives the claimed positive lower proportion.
+\end{proof}
+
+\section{Nilmanifold version}
+The same obstruction holds with a polynomial orbit on a compact
+nilmanifold in place of $p(n)$. We give the precise form to separate
+the extraction from the recurrence input.
+
+\begin{cor}\label{nil}
+Let $X=G/\Gamma$ be a compact nilmanifold with metric $\rho$, and
+let $z_n=g(n)z$ with
+$g(n)=T_1^{P_1(n)}\cdots T_b^{P_b(n)}$, $T_i\in G$, the $P_i$
+integer-valued polynomials. Let $f$ be bounded on the orbit closure
+and continuous at a point $u$ such that every neighbourhood of $u$
+is visited for a positive lower proportion of $N<n\le2N$ as
+$N\to\infty$. Theorem~\ref{main} holds for
+$b_n=sn+f(z_n)+e_n$ under its other assumptions.
+\end{cor}
+
+\begin{proof}
+Use the same sets of starts and balls. For each start indexed by
+$n$, set $h_n(k)=g(n+k)g(n)^{-1}$. These are polynomial sequences
+with $h_n(0)=1_G$ and uniformly bounded naive degree, the maximum
+degree of the integer exponents in such a product. In particular
+$h_n(k)z_n=z_{n+k}$.
+
+For the required return, take a cube of bad starts as in the
+proof of Theorem~\ref{window}. Use Lemma~\ref{round} on $D/s$ to
+make the rounding error less than $1/(4s)$ and to have
+$\ell=\rnd{D/s}$ an integer polynomial of degree at most two
+on the remaining blocks, zero at the empty set. Such polynomials
+have integer multilinear coefficients by inclusion-exclusion.
+Apply Bergelson--Leibman \cite[Theorem 1.12]{bl} with degree bound
+two on this set polynomial. For sufficiently many remaining blocks,
+depending on $X$, the naive degree bound and the radius, some
+nonempty union satisfies $\rho(h_n(\ell)z_n,z_n)$ smaller than the
+radius of $U$. The dimension bound is uniform in $n$ and $z_n$.
+This contradicts badness for these two return requirements.
+The counting and integrality argument is unchanged.
+\end{proof}
+
+\section{Omissions in sets of values}
+There is also a version without any parametrization of the
+increasing enumeration. Let $U\subseteq X$ be open, let $z_n$ be
+as in Corollary~\ref{nil}, and put $B=\{n\ge1:z_n\in U\}$. Suppose
+some ball whose closure lies inside $U$ is visited for a positive
+lower proportion of each $(N,2N]$ as $N\to\infty$.
+Then every avoiding $A$ misses a positive lower density of
+\emph{integers} in $B$, uniformly in $A$.
+
+Indeed, start from the visits $x$ in $(N,2N]$ to that ball.
+Unless at least half are already missing, take the remaining
+visits in $A$. Apply the cube argument to $h_x(k)=g(x+k)g(x)^{-1}$
+with $D$ itself as the integer quadratic input. Use a radius smaller
+than the distance from the closed ball to the complement of $U$
+(the case $U=X$ needs no return test). All but an arbitrarily small
+proportion of the interval supplies the required property at eligible
+starts, with $y-x\le M$ as before. Thus a positive proportion of
+starts give $x+D(x,y)\in B\dif A$. Each target has at most $M$
+preimages and is at most $2(M+1)N$, proving the claim by rescaling.
+
+\section*{Proof and verification scope}
+The \href{\repo}{GitHub repository for this article} contains the PDF,
+source, exact finite examples and a partial Lean~4 formalization.
+Lean checks selected identities for shifted words, the pair-count
+inequality, two alternating-sum estimates, the last integrality step
+and the comparison of sums of equal lengths. The extraction, the
+Ramsey and recurrence arguments and the density conclusion are
+written proofs. The finite tests are independent checks of examples.
+
+\paragraph{AI assistance.}
+I used OpenAI Codex (GPT-6) extensively in the research, proof
+development, checking, programming and writing.
+
+\begin{thebibliography}{5}
+\bibitem{bl} V.~Bergelson and A.~Leibman,
+\href{https://people.math.osu.edu/leibman.1/papers/ipra.pdf}{$\mathrm{IP}_r^*$-recurrence and nilsystems},
+Theorems 0.4, 0.6 and 1.12.
+\bibitem{erdos} T.~F.~Bloom,
+\href{https://www.erdosproblems.com/839}{Erd\H os problem 839},
+accessed 22 December 2026.
+\bibitem{hindman} N.~Hindman,
+\href{https://doi.org/10.1016/0097-3165(74)90023-5}{Finite sums from sequences within cells of a partition of $\mathbb N$},
+\emph{J. Combin. Theory Ser. A} \textbf{17} (1974), 1--11.
+\bibitem{weyl} H.~Weyl, \"Uber die Gleichverteilung von Zahlen mod.\ Eins,
+\emph{Math. Ann.} \textbf{77} (1916), 313--352.
+\bibitem{yu} Y.~Yu,
+\href{https://doi.org/10.5281/zenodo.24804903}{Erd\H os problem 839:
+A consecutive-sum obstruction for rotation sequences},
+preprint, 3 December 2026, Theorem 1.
+\end{thebibliography}
+\end{document}
